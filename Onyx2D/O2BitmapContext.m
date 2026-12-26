@@ -181,10 +181,11 @@ size_t O2BitmapContextGetBitsPerPixel(O2ContextRef self) {
         result += O2BitmapContextGetBitsPerComponent(self);
         break;
 
+    // A skipped component takes its place in the pixel as well: 32 bits for three components of 8 and one that is skipped.
+    // Test: tests/cgbitmapcontext-bits-per-pixel.m
     case kO2ImageAlphaNoneSkipLast:
-        break;
-
     case kO2ImageAlphaNoneSkipFirst:
+        result += O2BitmapContextGetBitsPerComponent(self);
         break;
 
     case kO2ImageAlphaOnly:
