@@ -116,8 +116,11 @@ static int untitled_document_number = 0;
     return self;
 }
 
+// -init may return another object than its receiver, and then the receiver is gone. So these initializers go on with what
+// -init returns, and give up that object with -release, since a subclass may have others that hold it.
+// Test: tests/appkit-document-init-other-object.m
 - (instancetype) initWithType: (NSString *) type error: (NSError **) error {
-    [self init];
+    self = [self init];
     [self setFileType: type];
     return self;
 }
@@ -138,14 +141,15 @@ static int untitled_document_number = 0;
 {
     if ([self _isSelectorOverridden: @selector(initWithContentsOfFile:
                                                                ofType:)]) {
-        if ([self initWithContentsOfFile: [url path] ofType: type] == nil)
+        self = [self initWithContentsOfFile: [url path] ofType: type];
+        if (self == nil)
             return nil;
     } else {
-        [self init];
+        self = [self init];
         [self setFileURL: url];
         [self setFileType: type];
         if (![self readFromURL: url ofType: type error: error]) {
-            [self dealloc];
+            [self release];
             return nil;
         }
     }
@@ -158,12 +162,12 @@ static int untitled_document_number = 0;
                      ofType: (NSString *) type
                       error: (NSError **) error
 {
-    [self init];
+    self = [self init];
     [self setFileURL: url];
     [self setFileType: type];
     if (contentsURL != nil) {
         if (![self readFromURL: contentsURL ofType: type error: error]) {
-            [self dealloc];
+            [self release];
             return nil;
         }
     }
