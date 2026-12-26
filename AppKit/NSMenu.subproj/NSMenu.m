@@ -979,6 +979,10 @@ static BOOL validateItem(NSMenu *menu, NSMenuItem *item) {
 - (void) performActionForItemAtIndex: (NSInteger) index {
     NSMenuItem *item = [self itemAtIndex: index];
 
+    // The action may remove this menu from the menu above, whose item can be the only one that holds it. The notification after the action still names it.
+    // Test: tests/appkit-menu-freed-by-its-action.m
+    [[self retain] autorelease];
+
     if (![item isEnabled])
         return;
 
